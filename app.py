@@ -151,7 +151,7 @@ with st.sidebar:
         "An: bricht ab, wenn selbst diese optimistische Bruchteil-Lösung ab hier schon nicht mehr "
         "besser sein kann als der bisher beste Fund. Aus: bricht nur ab, wenn selbst alle "
         "restlichen Pakete gratis genommen nicht mehr helfen würden - eine gültige, aber sehr "
-        "lockere Schranke, die kaum etwas abschneidet.",
+        "lockere Schranke, die erst spät abschneidet.",
     )
 
     st.button(
