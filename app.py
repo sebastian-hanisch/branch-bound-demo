@@ -98,7 +98,8 @@ Im Suchbaum weiter unten sehen Sie das automatisch beschriftet:
 - **"Gestutzt (Bound zu schwach)"** - abgebrochen, weil selbst der günstigste Fall keine
   Verbesserung mehr gebracht hätte.
 - **"Gestutzt (zu schwer)"** - abgebrochen, weil das Gewichtslimit ohnehin schon überschritten ist.
-- **"Neue beste Lösung"** - ein besserer Kandidat als alle bisherigen wurde gefunden.
+- **"Neuer Incumbent"** - ein besserer Kandidat als der bisherige Incumbent (die beste bis dahin
+  gefundene vollständige Lösung) wurde gefunden.
 
 In der Fachliteratur heißen diese Schritte **Branch** (verzweigen), **Bound** (Schranke
 berechnen) und **Prune** (abschneiden) - daher der Name des Verfahrens. Wie die Schranke genau
@@ -149,8 +150,8 @@ with st.sidebar:
         help="LP-Relaxierung: rechnet probeweise mit Bruchteilen eines Pakets statt nur ganz/gar "
         "nicht - dadurch lässt sich die Obergrenze eng an das wirklich Erreichbare heranrechnen. "
         "An: bricht ab, wenn selbst diese optimistische Bruchteil-Lösung ab hier schon nicht mehr "
-        "besser sein kann als der bisher beste Fund. Aus: bricht nur ab, wenn selbst alle "
-        "restlichen Pakete gratis genommen nicht mehr helfen würden - eine gültige, aber sehr "
+        "besser sein kann als der Incumbent (die bisher beste zulässige Lösung). Aus: bricht "
+        "nur ab, wenn selbst alle restlichen Pakete gratis genommen nicht mehr helfen würden - eine gültige, aber sehr "
         "lockere Schranke, die erst spät abschneidet.",
     )
 
@@ -233,7 +234,7 @@ lm1.metric(
 lm2.metric(
     "Gestutzt (Bound)", f"{live['pruned_bound']:,}",
     help="Äste, die abgebrochen wurden, weil die Bound (optimistische Obergrenze für diesen "
-    "Ast) nicht besser war als der bisher beste Fund - darunter konnte nichts Besseres mehr "
+    "Ast) nicht besser war als der Incumbent - darunter konnte nichts Besseres mehr "
     "stecken.",
 )
 lm3.metric(
@@ -242,9 +243,9 @@ lm3.metric(
     "überschritten war - unabhängig von der Bound.",
 )
 lm4.metric(
-    "Bester Fund bisher", live["current_best"],
-    help="Der beste bislang gefundene, vollständige Kandidat (alle Pakete entschieden) - in "
-    "der Fachsprache der 'Incumbent'. Muss unterwegs nicht der Optimalwert sein, nur das "
+    "Incumbent (bisher)", live["current_best"],
+    help="Der beste bislang gefundene, vollständige Kandidat (alle Pakete entschieden), "
+    "in der Fachsprache der Incumbent. Muss unterwegs nicht der Optimalwert sein, nur das "
     "bisher Beste.",
 )
 

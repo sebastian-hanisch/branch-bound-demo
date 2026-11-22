@@ -63,7 +63,7 @@ Baum-Layout wird einmal über die vollständige (gerenderte) Knotenmenge berechn
 Positionen beim Abspielen nicht springen – nur welche Knoten/Kanten sichtbar sind, ändert sich
 pro Schritt.
 
-Ein zweites, live mitwachsendes Diagramm zeigt den bisher besten gefundenen Wert gegen die
+Ein zweites, live mitwachsendes Diagramm zeigt den Incumbent (bisher besten gefundenen Wert) gegen die
 Anzahl besuchter Knoten, mit einer gestrichelten Linie beim bewiesenen Optimum – macht
 sichtbar, wie schnell (oder langsam) sich ein guter Kandidat findet, nicht nur, dass der
 Algorithmus am Ende das richtige Ergebnis liefert.
@@ -78,7 +78,7 @@ Grenzen fangen das ab:
   "abgebrochen, beste bislang gefundene Lösung"-Kennzeichnung (siehe
   [tests/test_solver.py](tests/test_solver.py)).
 - `MAX_NODES_RENDERED` (800): die Baum-*Grafik* zeigt höchstens diese vielen Knoten, auch wenn
-  mehr besucht wurden – alle Live-Kennzahlen (Gesamtzahl, gestutzt, bester Fund) bleiben davon
+  mehr besucht wurden – alle Live-Kennzahlen (Gesamtzahl, gestutzt, Incumbent) bleiben davon
   unberührt und zeigen weiterhin den vollständigen, korrekten Lauf.
 
 ## Verifikation

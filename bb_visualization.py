@@ -1,12 +1,12 @@
 """Plotly-Visualisierungen: Suchbaum (Kernvisual, Schritt-für-Schritt animierbar) und
-Konvergenz des bisher besten Fundes gegen das bewiesene Optimum."""
+Konvergenz des Incumbents gegen das bewiesene Optimum."""
 
 STATUS_STYLE = {
     "root": {"color": "#14233B", "label": "Start"},
     "branch": {"color": "#1f77b4", "label": "Verzweigt (weiter untersucht)"},
     "prune_bound": {"color": "#d68a2e", "label": "Gestutzt (Bound zu schwach)"},
     "prune_infeasible": {"color": "#9aa6ba", "label": "Gestutzt (zu schwer)"},
-    "leaf_new_best": {"color": "#2ca02c", "label": "Neue beste Lösung"},
+    "leaf_new_best": {"color": "#2ca02c", "label": "Neuer Incumbent"},
     "leaf_not_best": {"color": "#c4cbd8", "label": "Vollständig, nicht besser"},
 }
 STATUS_ORDER = ["root", "branch", "prune_bound", "prune_infeasible", "leaf_new_best", "leaf_not_best"]
@@ -115,13 +115,13 @@ def build_incumbent_chart(result, step, final_best_value):
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(x=xs, y=ys, mode="lines+markers", line=dict(color="#2ca02c", width=3, shape="hv"),
-                    marker=dict(size=6), name="Bisher bester Fund")
+                    marker=dict(size=6), name="Incumbent (bisher)")
     )
     fig.add_hline(y=final_best_value, line=dict(color="#14233B", width=1.5, dash="dash"),
                   annotation_text="Bewiesenes Optimum", annotation_position="bottom right")
     fig.update_layout(
         template="plotly_white", height=280,
-        xaxis_title="Besuchte Knoten (Schritt)", yaxis_title="Bester bisher gefundener Wert",
+        xaxis_title="Besuchte Knoten (Schritt)", yaxis_title="Incumbent-Wert",
         showlegend=False, margin=dict(t=20, l=10, r=10, b=10),
     )
     fig.update_xaxes(fixedrange=True)
