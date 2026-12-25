@@ -113,7 +113,7 @@ PRESET_HELP = {
     "Winziges Beispiel (Baum komplett sichtbar)": "4 Pakete - der komplette Suchbaum passt aufs Bild, jeder Knoten einzeln durchklickbar.",
     "Mittlere Instanz (Pruning wird sichtbar)": "10 Pakete - hier beginnt Pruning spürbar den Unterschied zu machen.",
     "Große, unkorrelierte Instanz (starke Bound glänzt)": "20 Pakete, Wert unabhängig vom Gewicht - die LP-Bound schneidet hier fast den ganzen Baum weg.",
-    "Große, korrelierte Instanz (Wert ≈ Gewicht)": "20 Pakete, Wert ≈ Gewicht (Korrelation 0.95): in diesem Beispiel (Seed 3) spart die LP-Bound weniger als bei unabhängigen Werten (Faktor schwache/starke Bound bei Seed 3: 591 bei Korrelation 0, nur 159 bei Korrelation 0.95). Das ist ein Einzelfall: über 40 Seeds (20 Pakete, Limit 50 %) liegt der Median-Faktor bei Korrelation 0.95 mit etwa 640 sogar über dem bei Korrelation 0 (etwa 240); die starke Bound braucht in beiden Fällen im Median rund 90 Knoten.",
+    "Große, korrelierte Instanz (Wert ≈ Gewicht)": "20 Pakete, Wert ≈ Gewicht (Korrelation 0,95): die starke Bound braucht in diesem Beispiel (Seed 3) 87 Knoten, bei Korrelation 0 mit demselben Seed 107. Über die Seeds 0 bis 39 (Limit 50 %) liegt der Median bei beiden Korrelationen bei rund 90 Knoten; die größten Bäume sind bei 0,95 größer (bis 551 gegen 265).",
 }
 preset_cols = st.columns(len(C.PRESETS))
 for i, name in enumerate(C.PRESETS.keys()):
@@ -137,9 +137,9 @@ with st.sidebar:
     correlation = st.slider(
         "Korrelation Wert/Gewicht", *bounds("correlation_slider"), key="correlation_slider",
         help="0 = Wert unabhängig vom Gewicht (die Bound schneidet hier leicht viele Äste weg). "
-        "1 = wertvolle Pakete sind auch die schweren (Wert = Gewicht plus Rauschen von ±8; in der "
-        "Literatur gelten stark korrelierte Rucksack-Instanzen als schwer für Branch & Bound, hier bleibt die "
-        "LP-Bound aber auch bei 20 Paketen sehr wirksam, siehe Vergleich unten).",
+        "1 = wertvolle Pakete sind auch die schweren (Wert = Gewicht plus Rauschen von ±8, „weakly correlated“ "
+        "nach Martello und Toth 1990; deren stark korrelierte Instanzen mit Wert = Gewicht + Konstante sind für "
+        "Branch & Bound viel schwerer). Hier bleibt die LP-Bound auch bei 20 Paketen wirksam, siehe Vergleich unten.",
     )
     seed = st.number_input("Zufalls-Seed", *bounds("seed_input"), key="seed_input", step=1)
 
@@ -302,11 +302,11 @@ else:
 
 if correlation > 0.7:
     st.info(
-        "ℹ️ Zum Vergleich: auf vergleichbaren Instanzen (20 Pakete, Gewichtslimit 50 %) liegt dieser "
-        "Faktor über 40 Seeds im Median bei etwa 240 für Korrelation 0 und bei etwa 640 für Korrelation 0.95 - "
-        "stärkere Korrelation macht den Vorteil der LP-Bound hier also nicht kleiner, und die starke Bound "
-        "braucht in beiden Fällen im Median rund 90 Knoten. Pro Instanz schwankt der Faktor stark "
-        "(Seed 3: 591 bei Korrelation 0, 159 bei 0.95)."
+        "ℹ️ Zum Vergleich: auf Instanzen mit 20 Paketen und Gewichtslimit 50 % (Seeds 0 bis 39) braucht die "
+        "starke Bound im Median bei Korrelation 0 wie bei 0,95 rund 90 Knoten; die größten Bäume sind bei 0,95 "
+        "größer (bis 551 gegen 265). Der Faktor schwache/starke Bound (Median etwa 240 für Korrelation 0 und etwa "
+        "640 für 0,95; Seed 3: 591 und 159) hängt auch davon ab, wie viele Knoten die schwache Bound braucht, "
+        "und sagt deshalb allein nichts darüber, wie gut die starke Bound ist."
     )
 
 st.markdown("---")
@@ -350,8 +350,9 @@ gemischt-ganzzahlige Modelle wie in den übrigen Demos dieses Portfolios).
 **LP-Relaxierung** (starke Bound, an Knoten mit Teilentscheidung bis Index $k$, verbleibendem
 Gewichtslimit $W'$ und bereits sicherem Wert $v'$): löst dieselbe Zielfunktion mit $x_i \in
 [0,1]$ statt $\{0,1\}$ für die noch unentschiedenen Pakete $i > k$ in Wert/Gewicht-Reihenfolge
-- das klassische Dantzig-Bound-Argument: die fraktionale Lösung ist immer mindestens so gut wie
-jede ganzzahlige Vervollständigung, weil sie eine Restriktion (Ganzzahligkeit) fallen lässt.
+- das Argument von Dantzig (1957): die fraktionale Lösung ist immer mindestens so gut wie
+jede ganzzahlige Vervollständigung, weil sie eine Restriktion (Ganzzahligkeit) fallen lässt. Bei ganzzahligen Werten
+darf man die Schranke abrunden (Martello und Toth 1990, Abschnitt 2.2.1); die Demo tut das nicht.
 
 $$
 \text{Bound}_{\text{stark}} = v' + \max\Big\{\textstyle\sum_{i>k} v_i x_i : \sum_{i>k} w_i x_i \le W',\; x_i \in [0,1]\Big\}

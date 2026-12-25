@@ -41,13 +41,15 @@ Zwei unabhängige Regler steuern, wie schwer die Instanz für Branch & Bound tat
 
 - **Anzahl Pakete** – steuert die reine Baumgröße (2ⁿ mögliche Ja/Nein-Kombinationen).
 - **Korrelation Wert/Gewicht** – 0: Wert unabhängig vom Gewicht. 1: Wert = Gewicht plus Rauschen
-  (±8): fast alle Pakete haben ein ähnliches Wert/Gewicht-Verhältnis. Das entspricht eher den
-  „weakly correlated“-Instanzen aus Pisingers Katalog (2005) als den „strongly correlated“
-  (Wert = Gewicht + Konstante), die in der Literatur als schwer für Branch & Bound gelten. Gemessen
-  (20 Pakete, Limit 50 %, 40 Seeds): der Faktor schwache/starke Bound liegt im Median bei etwa 240 für
-  Korrelation 0 und bei etwa 640 für 0.95, die starke Bound braucht in beiden Fällen im Median rund
-  90 Knoten – die Korrelation schwächt die LP-Bound in dieser Demo also nicht; nur einzelne Seeds
-  (z. B. Seed 3: Faktor 591 bei Korrelation 0, 159 bei 0.95) zeigen einen kleineren Vorteil.
+  (±8): fast alle Pakete haben ein ähnliches Wert/Gewicht-Verhältnis. Bei 1 ist das die Bauart
+  „weakly correlated“ aus Martello und Toth (1990, Abschnitt 2.10), nicht „strongly correlated“
+  (Wert = Gewicht + Konstante); bei den stark korrelierten Instanzen dort ist dynamische Programmierung
+  allen Branch-and-Bound-Verfahren klar überlegen. Gemessen (20 Pakete, Limit 50 %, Seeds 0 bis 39):
+  die starke Bound braucht im Median bei Korrelation 0 wie bei 0,95 rund 90 Knoten; die größten Bäume
+  sind bei 0,95 größer (höchstens 551 gegen 265 Knoten). Im Median schwächt die Korrelation die
+  LP-Bound in dieser Demo also kaum. Der Faktor schwache/starke Bound (Median etwa 240 für Korrelation 0
+  und etwa 640 für 0,95; Seed 3: 591 und 159) ist dafür kein Maß, weil er auch davon abhängt, wie viele
+  Knoten die schwache Bound braucht.
 
 Zusätzlich ein Umschalter zwischen einer **starken** Bound (LP-Relaxierung, fraktionales
 Rucksackproblem) und einer bewusst **schwachen** Bound (ignoriert das Gewicht komplett) –
@@ -83,8 +85,7 @@ Grenzen fangen das ab:
 
 ## Verifikation
 
-Kein Vergleich gegen einen zweiten Solver möglich (Branch & Bound IST hier der exakte Löser)
-– stattdessen drei unabhängige Prüfungen:
+Branch & Bound ist hier selbst der exakte Löser; geprüft wird er mit vier unabhängigen Rechnungen:
 
 - **Brute-Force-Cross-Check**: für kleine Zufallsinstanzen (n=10, 30 Seeds, beide Bounds)
   muss der gefundene Optimalwert exakt mit vollständiger Enumeration übereinstimmen.
@@ -92,6 +93,10 @@ Kein Vergleich gegen einen zweiten Solver möglich (Branch & Bound IST hier der 
   geprüft, dass keine Bound (stark oder schwach) den wahren maximal erreichbaren Wert je
   unterschätzt – die Voraussetzung dafür, dass Pruning überhaupt sicher ist.
 - **Handgerechnete Kleinstinstanz**: 4 Pakete, Optimum von Hand nachgerechnet (Wert 7).
+- **Zweite Rechnung** (`tests/test_oracle_dp.py`, 60 Instanzen bis 12 Pakete): Optimum per dynamischer
+  Programmierung über die Kapazität, Knotenzahl gegen eine eigene, regelgleiche Tiefensuche, jede
+  Knoten-Schranke gegen das beste erreichbare Ende, die LP-Schranke zusätzlich gegen
+  `scipy.optimize.linprog` (SciPy steht nur in `requirements-dev.txt`, die App braucht es nicht).
 
 ## Dateistruktur
 
@@ -106,7 +111,7 @@ Kein Vergleich gegen einen zweiten Solver möglich (Branch & Bound IST hier der 
 | `bb_bruteforce.py` | Unabhängige Referenzlösung (vollständige Enumeration) für Tests |
 | `bb_evaluation.py` | Kennzahlen aus einem Suchlauf, Bound-Vergleich |
 | `bb_visualization.py` | Suchbaum- und Konvergenz-Diagramm (Plotly) |
-| `tests/` | Bound-Gültigkeit, Brute-Force-Cross-Check, Prune-Invariante, Sicherheitsgrenzen |
+| `tests/` | Bound-Gültigkeit, Brute-Force-Cross-Check, DP- und LP-Orakel, Prune-Invariante, Sicherheitsgrenzen, Zahlen zur Korrelation |
 
 ## Lokal ausführen
 

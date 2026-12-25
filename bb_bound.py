@@ -17,7 +17,9 @@ def ratio_order(instance):
 def lp_relaxation_bound(instance, order, depth, remaining_capacity, current_value):
     """Fractional knapsack over the still-undecided items (in ratio order):
     take whole items while they fit, then a fraction of the next one. This
-    is the classical, tight Dantzig bound for 0/1-knapsack B&B."""
+    is the LP-relaxation bound going back to Dantzig (1957; Martello/Toth 1990,
+    Theorem 2.1). For integer values the usual Dantzig bound rounds it down;
+    this one does not."""
     bound = current_value
     capacity = remaining_capacity
     for idx in order[depth:]:
